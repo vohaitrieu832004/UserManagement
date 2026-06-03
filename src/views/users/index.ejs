@@ -1,0 +1,60 @@
+<%- include("../partials/header", { title: "Quản lý người dùng" }) %>
+
+<section class="toolbar">
+  <div>
+    <h1>Quản lý người dùng</h1>
+    <p>Đang thao tác với quyền <strong><%= roleLabels[currentUser.role] %></strong>.</p>
+  </div>
+
+  <% if (canCreate) { %>
+    <a class="button" href="/users/new?as=<%= currentUser.id %>">Thêm người dùng</a>
+  <% } %>
+</section>
+
+<form class="switcher" method="get" action="/users">
+  <label for="as">Xem với tài khoản</label>
+  <select id="as" name="as" onchange="this.form.submit()">
+    <% users.forEach((user) => { %>
+      <option value="<%= user.id %>" <%= user.id === currentUser.id ? "selected" : "" %>>
+        <%= user.name %> - <%= roleLabels[user.role] %>
+      </option>
+    <% }) %>
+  </select>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Tên</th>
+      <th>Email</th>
+      <th>Vai trò</th>
+      <th>Trạng thái</th>
+      <th>Thao tác</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% users.forEach((user) => { %>
+      <tr>
+        <td><%= user.id %></td>
+        <td><%= user.name %></td>
+        <td><%= user.email %></td>
+        <td><%= roleLabels[user.role] %></td>
+        <td><%= user.active ? "Hoạt động" : "Khóa" %></td>
+        <td class="actions">
+          <% if (canUpdate) { %>
+            <a href="/users/<%= user.id %>/edit?as=<%= currentUser.id %>">Sửa</a>
+          <% } %>
+
+          <% if (canDelete && user.id !== currentUser.id) { %>
+            <form method="post" action="/users/<%= user.id %>/delete?as=<%= currentUser.id %>">
+              <button type="submit">Xóa</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<%- include("../partials/footer") %>
