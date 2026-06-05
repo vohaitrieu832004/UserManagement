@@ -5,7 +5,10 @@ function hasPermission(user, permission) {
     return false;
   }
 
-  return ROLE_PERMISSIONS[user.role]?.includes(permission) || false;
+  const rolePermissions = ROLE_PERMISSIONS[user.role] || [];
+  const explicitPermissions = Array.isArray(user.permissions) ? user.permissions : [];
+
+  return rolePermissions.includes(permission) || explicitPermissions.includes(permission);
 }
 
 module.exports = {

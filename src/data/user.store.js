@@ -1,84 +1,80 @@
-const { ROLES } = require("../constants/roles");
-
-let nextId = 4;
-
-const users = [
-  {
-    id: 1,
-    name: "Admin",
-    email: "admin@example.com",
-    role: ROLES.ADMIN,
-    active: true
-  },
-  {
-    id: 2,
-    name: "Manager",
-    email: "manager@example.com",
-    role: ROLES.MANAGER,
-    active: true
-  },
-  {
-    id: 3,
-    name: "User",
-    email: "user@example.com",
-    role: ROLES.USER,
-    active: true
-  }
-];
+const User = require("../models/user.model");
+const { hashPassword } = require("../services/password.service");
 
 function findAll() {
-  return users;
+  return User.find().sort({ createdAt: 1 });
 }
 
 function findById(id) {
-  return users.find((user) => user.id === Number(id));
+  return User.findById(id);
 }
 
-function create(data) {
-  const user = {
-    id: nextId,
+function findByEmailWithPassword(email) {
+  return User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
+}
+
+function findAdmin() {
+  return User.findOne({ role: "admin", active: true });
+}
+
+async function create(data) {
+  const userData = {
     name: data.name.trim(),
     email: data.email.trim().toLowerCase(),
     role: data.role,
-    active: data.active === "on" || data.active === true
+    active: data.active === true
   };
 
-  nextId += 1;
-  users.push(user);
+  if (data.password) {
+    userData.passwordHash = await hashPassword(data.password);
+  }
 
-  return user;
+  if (Array.isArray(data.permissions)) {
+    userData.permissions = data.permissions;
+  }
+
+  return User.create(userData);
 }
 
 function update(id, data) {
-  const user = findById(id);
+  const userData = {
+    name: data.name.trim(),
+    email: data.email.trim().toLowerCase(),
+    role: data.role,
+    active: data.active === true
+  };
 
-  if (!user) {
-    return null;
+  if (Array.isArray(data.permissions)) {
+    userData.permissions = data.permissions;
   }
 
-  user.name = data.name.trim();
-  user.email = data.email.trim().toLowerCase();
-  user.role = data.role;
-  user.active = data.active === "on" || data.active === true;
+  return User.findByIdAndUpdate(
+    id,
+    userData,
+    { new: true, runValidators: true }
+  );
+}
 
-  return user;
+async function updatePermissions(id, permissions) {
+  await User.findByIdAndUpdate(
+    id,
+    { $set: { permissions } },
+    { new: true, runValidators: true, context: 'query' }
+  );
+  return User.findById(id);
 }
 
 function remove(id) {
-  const index = users.findIndex((user) => user.id === Number(id));
-
-  if (index === -1) {
-    return false;
-  }
-
-  users.splice(index, 1);
-  return true;
+  return User.findByIdAndDelete(id);
 }
 
 module.exports = {
   findAll,
   findById,
+  findByEmailWithPassword,
+  findAdmin,
   create,
   update,
+  updatePermissions,
   remove
 };

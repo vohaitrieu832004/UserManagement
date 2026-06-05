@@ -12,6 +12,7 @@ const PERMISSIONS = {
   ASSIGN_ROLE: "assign_role"
 };
 
+// Admin được toàn quyền quản lý người dùng, bao gồm CRUD tài khoản người dùng.
 const ROLE_PERMISSIONS = {
   [ROLES.ADMIN]: [
     PERMISSIONS.VIEW_USERS,
